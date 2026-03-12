@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Attendance</title>
+
+<style>
+body{
+font-family:sans-serif;
+background:#f0f2f5;
+display:flex;
+justify-content:center;
+padding:20px;
+}
+
+.card{
+background:white;
+padding:25px;
+border-radius:12px;
+box-shadow:0 4px 10px rgba(0,0,0,0.1);
+width:100%;
+max-width:400px;
+}
+
+h2{
+color:#003399;
+text-align:center;
+margin-bottom:20px;
+}
+
+label{
+display:block;
+margin:10px 0 5px;
+font-weight:bold;
+}
+
+input,select,button{
+width:100%;
+padding:12px;
+margin-bottom:15px;
+border:1px solid #ccc;
+border-radius:6px;
+box-sizing:border-box;
+}
+
+button{
+background:#003399;
+color:white;
+border:none;
+font-size:16px;
+cursor:pointer;
+}
+
+button:active{
+background:#002266;
+}
+
+.status{
+text-align:center;
+font-weight:bold;
+padding:10px;
+border-radius:6px;
+display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<h2>Attendance Portal</h2>
+
+<form id="attendanceForm">
+
+<label for="employeeId">Employee ID</label>
+<input type="text" id="employeeId" placeholder="Enter your ID (CP-101)" required>
+
+<label for="action">Action</label>
+<select id="action">
+<option value="Check-In">Check-In</option>
+<option value="Check-Out">Check-Out</option>
+</select>
+
+<label for="branchId">Branch ID</label>
+<input type="text" id="branchId" value="PP-MAIN" readonly style="background:#eee;">
+
+<button type="submit" id="submitBtn">Submit Attendance</button>
+
+</form>
+
+<div id="statusMsg" class="status"></div>
+
+</div>
+
+<script>
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbxDFGa0azzNaXxRbhblhGou4P7yiyFoBIZR9_xGm8iiwoCUYCQPQGijvIWJBFnIrmBgVg/exec";
+
+const form = document.getElementById("attendanceForm");
+const statusMsg = document.getElementById("statusMsg");
+const submitBtn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async (e) => {
+
+e.preventDefault();
+
+/* Validate Employee ID Format */
+const empId = document.getElementById("employeeId").value.trim();
+
+const idPattern = /^CP-\d+$/;
+
+if(!idPattern.test(empId)){
+statusMsg.style.display="block";
+statusMsg.style.background="#f8d7da";
+statusMsg.innerHTML="Invalid Employee ID. Example: CP-101";
+return;
+}
+
+/* Prepare Data */
+
+const data = {
+
+employeeId: empId,
+action: document.getElementById("action").value,
+branchId: document.getElementById("branchId").value,
+timestamp: new Date().toISOString()
+
+};
+
+/* UI Loading State */
+
+submitBtn.disabled=true;
+submitBtn.innerHTML="Submitting...";
+
+statusMsg.style.display="block";
+statusMsg.style.background="#fff3cd";
+statusMsg.innerHTML="Sending attendance...";
+
+try{
+
+await fetch(scriptURL,{
+method:"POST",
+mode:"no-cors",
+headers:{
+"Content-Type":"application/json"
+},
+body:JSON.stringify(data)
+});
+
+statusMsg.style.background="#d4edda";
+statusMsg.innerHTML="✅ Attendance Recorded Successfully";
+
+document.getElementById("employeeId").value="";
+
+}catch(error){
+
+statusMsg.style.background="#f8d7da";
+statusMsg.innerHTML="❌ Error sending data";
+
+console.error(error);
+
+}
+
+submitBtn.disabled=false;
+submitBtn.innerHTML="Submit Attendance";
+
+});
+
+</script>
+
+</body>
+</html>
